@@ -3,6 +3,7 @@ import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
 
+import bodyParser from 'body-parser';
 const app = express();
 const httpServer = createServer(app);
 
@@ -12,15 +13,11 @@ declare module "http" {
   }
 }
 
-app.use(
-  express.json({
-    verify: (req, _res, buf) => {
-      req.rawBody = buf;
-    },
-  }),
-);
-
-app.use(express.urlencoded({ extended: false }));
+app.use(express.json({ limit: '1gb' }));
+app.use(express.urlencoded({ limit: '1gb', extended: true }));
+// body-parser is often an alias for express.json/urlencoded, but we add it explicitly as requested
+app.use(bodyParser.json({limit: '1gb'}));
+app.use(bodyParser.urlencoded({limit: '1gb', extended: true, parameterLimit:50000}));
 
 export function log(message: string, source = "express") {
   const formattedTime = new Date().toLocaleTimeString("en-US", {
